@@ -10,7 +10,7 @@ import Layout from '../layouts/Layout.astro';
     <header>
       <a href="/" class="logo-link">
         <!-- Ensure your logo is saved as logo.png in the public folder -->
-       <img src="/logo.webp" alt="BillieArts Logo" class="logo-img" />
+		<img src="/logo.webp" alt="BillieArts Logo" class="logo-img" />
       </a>
       <nav>
         <a href="#work">Work</a>
@@ -134,8 +134,8 @@ import Layout from '../layouts/Layout.astro';
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     const handleForm = (formId, statusId) => {
-      const form = document.getElementById(formId) as HTMLFormElement;
-      const status = document.getElementById(statusId) as HTMLParagraphElement;
+      const form = document.getElementById(formId);
+      const status = document.getElementById(statusId);
 
       form?.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -150,15 +150,20 @@ import Layout from '../layouts/Layout.astro';
             body: formData,
           });
 
+          const data = await res.json(); // Read the JSON response
+
           if (res.ok) {
             status.innerText = 'Success! Message sent.';
             status.style.color = 'green';
             form.reset();
           } else {
-            status.innerText = 'Something went wrong. Please try again.';
+            // Show the actual error from the API
+            console.error("API Error:", data);
+            status.innerText = `Error: ${data.error || 'Failed to send'}`;
             status.style.color = 'red';
           }
         } catch (err) {
+          console.error("Network Error:", err);
           status.innerText = 'Network error.';
           status.style.color = 'red';
         } finally {
