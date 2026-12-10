@@ -1,11 +1,293 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
+<Layout 
+  title="BillieArts | William Okyere Martey - Software Engineer & Designer" 
+  description="Portfolio of William Okyere Martey (BillieArts). Software Engineer, IT Systems Engineer, and Visual Designer based in Ghana."
+>
+  <main>
+    <!-- Header / Nav -->
+    <header>
+      <a href="/" class="logo-link">
+        <!-- Ensure your logo is saved as logo.png in the public folder -->
+       <img src="/logo.webp" alt="BillieArts Logo" class="logo-img" />
+      </a>
+      <nav>
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="mailto:williamokyere360@gmail.com" class="btn">Contact</a>
+      </nav>
+    </header>
 
-<Layout>
-	<Welcome />
+    <!-- Hero Section -->
+    <section class="hero">
+      <h1>
+        Bridging the gap between <br />
+        <span class="highlight-blue">Software Systems</span> & <span class="highlight-yellow">Visual Identity</span>.
+      </h1>
+      <p>
+        I'm William Okyere Martey. A Software Engineer and Visual Designer based in Accra, Ghana. 
+        I build real-time monitoring systems, enterprise web applications, and high-impact branding assets.
+      </p>
+      <div class="hero-links">
+        <a href="https://github.com/Billiearts" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="https://www.pinterest.com/Billie_arts/" target="_blank" rel="noopener">Pinterest ↗</a>
+      </div>
+    </section>
+
+    <!-- Work Section -->
+    <section id="work" class="work">
+      <h2>Selected Work</h2>
+      <div class="grid">
+        
+        <!-- Project 1 -->
+        <a href="https://github.com/Billiearts/mern-calculator" target="_blank" class="card">
+          <div class="card-header">
+            <h3>MERN Calculator</h3>
+            <span>TypeScript</span>
+          </div>
+          <p>A full-stack application showcasing robust frontend logic and backend integration.</p>
+        </a>
+
+        <!-- Project 2 -->
+        <a href="https://github.com/Billiearts/ngo_website" target="_blank" class="card">
+          <div class="card-header">
+            <h3>NGO Website</h3>
+            <span>HTML</span>
+          </div>
+          <p>Static UI implementation focused on accessibility and clean semantic structure.</p>
+        </a>
+
+        <!-- Project 3 (From CV) -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Haulage & Fuel Systems</h3>
+            <span>PHP / MySQL</span>
+          </div>
+          <p>Developed enterprise internal systems for Ghana Bauxite Company to track GPS analytics, fuel consumption, and driver performance.</p>
+        </div>
+
+        <!-- Project 4 (From CV) -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Benewa & Kairova Brands</h3>
+            <span>Brand Identity</span>
+          </div>
+          <p>Spearheaded visual identity and packaging design, resulting in a 20% increase in client sales within 3 months.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+      <h2>Background</h2>
+      <div class="about-grid">
+        <div>
+          <h3>Engineering</h3>
+          <p>Currently a Support Engineer at Ghana Bauxite Company, monitoring GPS telemetry and operational efficiency. BSc Computer Science from UENR.</p>
+        </div>
+        <div>
+          <h3>Design</h3>
+          <p>Freelance Graphic Designer since 2022. Over 100+ branding assets delivered for 50+ clients. Awarded Media Personnel of the Year (2023).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <p>&copy; {new Date().getFullYear()} William Okyere Martey. All rights reserved.</p>
+      <p>Built with Astro. Hosted on Cloudflare.</p>
+    </footer>
+  </main>
 </Layout>
+
+<style>
+  /* Component-scoped CSS */
+  main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-link {
+    display: flex;
+    align-items: center;
+  }
+
+  .logo-img {
+    height: 50px; /* Adjust height if needed */
+    width: auto;
+    /* This trick makes white backgrounds in images transparent on white sites */
+    mix-blend-mode: multiply; 
+  }
+
+  nav {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .btn {
+    background-color: var(--text);
+    color: var(--bg);
+    padding: 0.5rem 1.2rem;
+    border-radius: 50px;
+  }
+
+  .btn:hover {
+    background-color: var(--accent-blue);
+    color: var(--bg);
+  }
+
+  /* Hero */
+  .hero {
+    padding: 8rem 0;
+    max-width: 800px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+
+  .highlight-blue {
+    color: var(--accent-blue);
+  }
+
+  .highlight-yellow {
+    color: var(--accent-yellow);
+  }
+
+  .hero p {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    max-width: 600px;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-links {
+    display: flex;
+    gap: 1.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  /* Work */
+  .work {
+    padding: 4rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .work h2, .about h2 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+
+  .card {
+    border: 1px solid var(--border);
+    padding: 2rem;
+    border-radius: 8px;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    border-color: var(--text);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1rem;
+    gap: 1rem;
+  }
+
+  .card h3 {
+    font-size: 1.2rem;
+  }
+
+  .card span {
+    font-size: 0.75rem;
+    background: var(--border);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .card p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* About */
+  .about {
+    padding: 4rem 0 6rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+
+  .about-grid h3 {
+    margin-bottom: 1rem;
+  }
+
+  .about-grid p {
+    color: var(--text-muted);
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 768px) {
+    .hero {
+      padding: 4rem 0;
+    }
+    .about-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    footer {
+      flex-direction: column;
+      gap: 1rem;
+      text-align: center;
+    }
+  }
+</style>
