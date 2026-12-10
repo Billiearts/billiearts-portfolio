@@ -93,7 +93,37 @@ import Layout from '../layouts/Layout.astro';
         </div>
       </div>
     </section>
+    <!-- Contact & Newsletter Section -->
+    <section id="contact" class="contact-section">
+      <div class="contact-grid">
+        
+        <!-- Contact Form -->
+        <div class="form-container">
+          <h2>Get in Touch</h2>
+          <form id="contactForm">
+            <input type="text" name="name" placeholder="Your Name" required />
+            <input type="email" name="email" placeholder="Your Email" required />
+            <textarea name="message" placeholder="Your Message" rows="5" required></textarea>
+            <input type="hidden" name="type" value="contact" />
+            <button type="submit" class="btn">Send Message</button>
+            <p class="form-status" id="contactStatus"></p>
+          </form>
+        </div>
 
+        <!-- Newsletter -->
+        <div class="newsletter-container">
+          <h2>Stay Updated</h2>
+          <p>Join my newsletter to get updates on new projects, design tips, and tech insights.</p>
+          <form id="newsletterForm" class="newsletter-form">
+            <input type="email" name="email" placeholder="Your Email Address" required />
+            <input type="hidden" name="type" value="newsletter" />
+            <button type="submit" class="btn">Subscribe</button>
+            <p class="form-status" id="newsletterStatus"></p>
+          </form>
+        </div>
+
+      </div>
+    </section>
     <!-- Footer -->
     <footer>
       <p>&copy; {new Date().getFullYear()} William Okyere Martey. All rights reserved.</p>
@@ -101,7 +131,46 @@ import Layout from '../layouts/Layout.astro';
     </footer>
   </main>
 </Layout>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const handleForm = (formId, statusId) => {
+      const form = document.getElementById(formId) as HTMLFormElement;
+      const status = document.getElementById(statusId) as HTMLParagraphElement;
 
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = form.querySelector('button');
+        if(btn) btn.innerText = 'Sending...';
+        status.innerText = '';
+
+        try {
+          const formData = new FormData(form);
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            body: formData,
+          });
+
+          if (res.ok) {
+            status.innerText = 'Success! Message sent.';
+            status.style.color = 'green';
+            form.reset();
+          } else {
+            status.innerText = 'Something went wrong. Please try again.';
+            status.style.color = 'red';
+          }
+        } catch (err) {
+          status.innerText = 'Network error.';
+          status.style.color = 'red';
+        } finally {
+          if(btn) btn.innerText = formId === 'contactForm' ? 'Send Message' : 'Subscribe';
+        }
+      });
+    };
+
+    handleForm('contactForm', 'contactStatus');
+    handleForm('newsletterForm', 'newsletterStatus');
+  });
+</script>
 <style>
   /* Component-scoped CSS */
   main {
@@ -288,6 +357,76 @@ import Layout from '../layouts/Layout.astro';
       flex-direction: column;
       gap: 1rem;
       text-align: center;
+    }
+  }
+    /* Contact & Newsletter */
+  .contact-section {
+    padding: 6rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 4rem;
+  }
+
+  .contact-section h2 {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  input, textarea {
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    transition: border-color 0.2s ease;
+  }
+
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+  }
+
+  .btn {
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 1rem;
+    width: fit-content;
+  }
+
+  .form-status {
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+
+  .newsletter-container p {
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .newsletter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  @media (max-width: 768px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+      gap: 3rem;
     }
   }
 </style>
