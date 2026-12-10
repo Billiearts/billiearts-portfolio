@@ -1,66 +1,87 @@
 import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
 
-export const prerender = false; // This tells Astro to make this a dynamic server route
+export const prerender = false;
 
-export const POST: APIRoute = async ({ request, locals }) => {
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+export const POST: APIRoute = async ({ request }) => {
   try {
-    const data = await request.formData();
-    const type = data.get('type'); // 'contact' or 'newsletter'
-    const email = data.get('email');
-    
-    // 1. Basic Validation
-    if (!email || typeof email !== 'string') {
-      return new Response(JSON.stringify({ error: 'Email is required' }), { status: 400 });
+    // 0. Content-Type guard
+    const contentType = request.headers.get('content-type') ?? '';
+    if (!contentType.includes('application/x-www-form-urlencoded') &&
+        !contentType.includes('multipart/form-data')) {
+      return json({ error: 'Expected form data' }, 415);
     }
 
-    // Get environment variable (Works on Cloudflare)
-    const env = (locals as typeof locals & {
-      runtime?: { env?: Record<string, string | undefined> };
-    }).runtime?.env;
-    const resendApiKey = env?.RESEND_API_KEY || import.meta.env.RESEND_API_KEY;
+    const data = await request.formData();
+    const type = data.get('type');
+    const email = data.get('email');
+
+    // 1. Validation
+    if (!email || typeof email !== 'string' || !email.includes('@')) {
+      return json({ error: 'A valid email is required' }, 400);
+    }
+
+    // 2. Env resolution (using the new Astro Cloudflare method)
+    const resendApiKey = env.RESEND_API_KEY;
+    const toEmail = env.CONTACT_TO_EMAIL || 'williamokyere360@gmail.com';
 
     if (!resendApiKey) {
-      return new Response(JSON.stringify({ error: 'Email service not configured' }), { status: 500 });
+      console.error('RESEND_API_KEY is not configured');
+      return json({ error: 'Email service not configured' }, 500);
     }
 
-    let emailBody = '';
-    let subject = '';
+    // 3. Build message
+    let subject: string;
+    let emailBody: string;
 
-    // 2. Prepare Email Content based on type
     if (type === 'contact') {
       const name = data.get('name');
       const message = data.get('message');
+      if (typeof name !== 'string' || !name.trim()) {
+        return json({ error: 'Name is required' }, 400);
+      }
+      if (typeof message !== 'string' || !message.trim()) {
+        return json({ error: 'Message is required' }, 400);
+      }
       subject = `New Contact Form Message from ${name}`;
       emailBody = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
     } else if (type === 'newsletter') {
-      subject = `New Newsletter Subscriber`;
+      subject = 'New Newsletter Subscriber';
       emailBody = `A new user has subscribed to the newsletter: ${email}`;
     } else {
-      return new Response(JSON.stringify({ error: 'Invalid form type' }), { status: 400 });
+      return json({ error: 'Invalid form type' }, 400);
     }
 
-    // 3. Send via Resend API
+    // 4. Send via Resend
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${resendApiKey}`
+        Authorization: `Bearer ${resendApiKey}`,
       },
       body: JSON.stringify({
-        from: 'BillieArts <hello@billiearts.com>', // Must be your verified Resend domain
-        to: ['williamokyere360@gmail.com'], // Where you want to receive the emails
-        subject: subject,
+        from: 'BillieArts <hello@billiearts.com>', // must be a verified Resend domain
+        to: [toEmail],
+        subject,
         text: emailBody,
-      })
+      }),
     });
 
-    if (res.ok) {
-      return new Response(JSON.stringify({ success: true, message: 'Sent successfully' }), { status: 200 });
-    } else {
-      const errorData = await res.json();
-      return new Response(JSON.stringify({ error: 'Failed to send', details: errorData }), { status: 500 });
+    if (!res.ok) {
+      const details = await res.json().catch(() => ({}));
+      console.error('Resend error:', res.status, details);
+      return json({ error: 'Failed to send', details }, 502);
     }
+
+    return json({ success: true, message: 'Sent successfully' });
   } catch (error) {
-    return new Response(JSON.stringify({ error: 'Internal Server Error' }), { status: 500 });
+    console.error('Contact form error:', error);
+    return json({ error: 'Internal Server Error' }, 500);
   }
 };
