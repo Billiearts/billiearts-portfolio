@@ -14,7 +14,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     // Get environment variable (Works on Cloudflare)
-    const env = locals.runtime?.env as any;
+    const env = (locals as typeof locals & {
+      runtime?: { env?: Record<string, string | undefined> };
+    }).runtime?.env;
     const resendApiKey = env?.RESEND_API_KEY || import.meta.env.RESEND_API_KEY;
 
     if (!resendApiKey) {
